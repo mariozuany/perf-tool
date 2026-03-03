@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Performance Audit Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-icon">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">Perf Audit</span>
+            <span class="brand-label">Studio</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button class="nav-item active" data-tab="audit">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            Nova auditoria
+          </button>
+          <button class="nav-item" data-tab="status">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="14" y="14" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" />
+            </svg>
+            Status do job
+            <span id="statusPill" class="nav-pill idle">idle</span>
+          </button>
+          <button class="nav-item" data-tab="dashboard">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg>
+            Dashboard
+          </button>
+          <button class="nav-item" data-tab="quickwins">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            Quick-wins LLM
+          </button>
+          <button class="nav-item" data-tab="history">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 3v5h5" />
+              <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
+            </svg>
+            Histórico
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="run-indicator" id="sidebarRunMeta">
+            <div class="run-dot idle" id="sidebarDot"></div>
+            <span id="sidebarRunLabel">Nenhum run ativo</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main content -->
+      <main class="main-content">
+        <!-- Tab: Nova auditoria -->
+        <div class="tab-panel active" id="tab-audit">
+          <header class="page-header">
+            <div>
+              <h1>Nova auditoria</h1>
+              <p class="page-desc">
+                Configure e inicie uma auditoria de performance em lote.
+              </p>
+            </div>
+          </header>
+
+          <div class="content-grid">
+            <!-- URL Discovery -->
+            <section class="card">
+              <div class="card-header">
+                <h2>Descobrir URLs</h2>
+                <span class="card-badge">Opcional</span>
+              </div>
+              <div class="card-body">
+                <div class="form-row">
+                  <div class="field grow">
+                    <label class="field-label" for="homeUrl">URL inicial</label>
+                    <input
+                      id="homeUrl"
+                      type="text"
+                      class="input"
+                      placeholder="https://www.exemplo.com/"
+                    />
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="discoverLimit"
+                      >Limite</label
+                    >
+                    <input
+                      id="discoverLimit"
+                      type="number"
+                      class="input input--narrow"
+                      min="1"
+                      max="500"
+                      value="60"
+                    />
+                  </div>
+                </div>
+                <div class="action-row">
+                  <button id="discoverBtn" class="btn btn--ghost btn--sm">
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    Buscar URLs
+                  </button>
+                  <button
+                    id="selectAllBtn"
+                    class="btn btn--ghost btn--sm"
+                    type="button"
+                  >
+                    Selecionar todas
+                  </button>
+                  <button
+                    id="clearSelectionBtn"
+                    class="btn btn--ghost btn--sm"
+                    type="button"
+                  >
+                    Limpar seleção
+                  </button>
+                  <button
+                    id="addSelectedBtn"
+                    class="btn btn--primary btn--sm"
+                    type="button"
+                  >
+                    Adicionar selecionadas
+                  </button>
+                </div>
+                <p id="discoverFeedback" class="feedback"></p>
+                <div id="discoveredList" class="discovered-list"></div>
+              </div>
+            </section>
+
+            <!-- Audit Config -->
+            <section class="card">
+              <div class="card-header">
+                <h2>Configuração</h2>
+              </div>
+              <div class="card-body">
+                <div class="field">
+                  <label class="field-label" for="projectName"
+                    >Nome do projeto</label
+                  >
+                  <input
+                    id="projectName"
+                    type="text"
+                    class="input"
+                    placeholder="ex: site-institucional-marco"
+                  />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="urlsText"
+                    >URLs para auditar
+                    <span class="field-hint">(uma por linha)</span></label
+                  >
+                  <textarea
+                    id="urlsText"
+                    class="textarea"
+                    rows="6"
+                    placeholder="https://www.exemplo.com/&#10;https://www.exemplo.com/sobre/"
+                  ></textarea>
+                </div>
+                <div class="strategy-group">
+                  <span class="field-label">Estratégias</span>
+                  <div class="toggle-row">
+                    <label class="toggle-label">
+                      <input
+                        id="mobile"
+                        type="checkbox"
+                        class="toggle-check"
+                        checked
+                      />
+                      <div class="toggle-pill">
+                        <svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <rect
+                            x="5"
+                            y="2"
+                            width="14"
+                            height="20"
+                            rx="2"
+                            ry="2"
+                          />
+                          <line x1="12" y1="18" x2="12.01" y2="18" />
+                        </svg>
+                        Mobile
+                      </div>
+                    </label>
+                    <label class="toggle-label">
+                      <input
+                        id="desktop"
+                        type="checkbox"
+                        class="toggle-check"
+                        checked
+                      />
+                      <div class="toggle-pill">
+                        <svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <rect
+                            x="2"
+                            y="3"
+                            width="20"
+                            height="14"
+                            rx="2"
+                            ry="2"
+                          />
+                          <line x1="8" y1="21" x2="16" y2="21" />
+                          <line x1="12" y1="17" x2="12" y2="21" />
+                        </svg>
+                        Desktop
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="card-footer">
+                <button id="runBtn" class="btn btn--primary">
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polygon points="5 3 19 12 5 21 5 3" />
+                  </svg>
+                  Iniciar auditoria
+                </button>
+                <button id="refreshRunsBtn" class="btn btn--ghost">
+                  Atualizar histórico
+                </button>
+                <button id="analyzeMockBtn" class="btn btn--ghost">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                  </svg>
+                  Gerar quick-wins (LLM)
+                </button>
+                <p id="runFeedback" class="feedback"></p>
+                <p id="analysisFeedback" class="feedback"></p>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- Tab: Status do job -->
+        <div class="tab-panel" id="tab-status">
+          <header class="page-header">
+            <div>
+              <h1>Status do job</h1>
+              <p class="page-desc">Acompanhe a execução em tempo real.</p>
+            </div>
+          </header>
+
+          <section class="card">
+            <div class="card-body">
+              <div class="job-status-bar">
+                <span id="statusBadge" class="badge idle">idle</span>
+                <span id="jobMeta" class="job-meta"
+                  >Nenhum job selecionado.</span
+                >
+              </div>
+              <pre id="logs" class="logs">Aguardando execução...</pre>
+              <div id="outputs" class="outputs"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Tab: Dashboard -->
+        <div class="tab-panel" id="tab-dashboard">
+          <header class="page-header">
+            <div>
+              <h1>Dashboard</h1>
+              <p class="page-desc">
+                Visualize o relatório consolidado da auditoria.
+              </p>
+            </div>
+            <div class="header-actions">
+              <button
+                id="analyzeDashboardBtn"
+                class="btn btn--ghost btn--sm"
+                type="button"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+                Gerar quick-wins (LLM)
+              </button>
+              <button
+                id="reanalyzeDashboardBtn"
+                class="btn btn--ghost btn--sm"
+                type="button"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M3 3v5h5" />
+                  <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
+                </svg>
+                Regenerar (ignorar cache)
+              </button>
+              <span id="selectedRunMeta" class="run-meta-label"
+                >Nenhum run selecionado.</span
+              >
+            </div>
+          </header>
+
+          <div id="dashboardContent" class="dashboard-native">
+            <div class="db-empty">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <p>Selecione um run no <strong>Histórico</strong> para visualizar o dashboard.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Quick-wins -->
+        <div class="tab-panel" id="tab-quickwins">
+          <header class="page-header">
+            <div>
+              <h1>Quick-wins por URL</h1>
+              <p class="page-desc">
+                Análise inteligente gerada por LLM via OpenRouter.
+              </p>
+            </div>
+          </header>
+
+          <section class="card" style="margin-bottom:12px">
+            <div class="card-header">
+              <h3>Aprofundar análise por URL</h3>
+            </div>
+            <div class="card-body">
+              <div class="row" style="gap:10px; align-items:flex-end">
+                <label class="field" style="flex:1; min-width:240px">
+                  <span>URL do run selecionado</span>
+                  <select id="deepUrlSelect"></select>
+                </label>
+                <label class="field" style="width:140px">
+                  <span>Estratégia</span>
+                  <select id="deepStrategy">
+                    <option value="mobile">mobile</option>
+                    <option value="desktop">desktop</option>
+                  </select>
+                </label>
+                <label class="field" style="flex:1; min-width:260px">
+                  <span>Ou URL manual</span>
+                  <input id="deepUrlInput" type="text" placeholder="https://www.exemplo.com/pagina/" />
+                </label>
+              </div>
+              <div class="row actions">
+                <button id="deepAnalyzeBtn" class="btn btn--ghost btn--sm">Aprofundar (usar cache)</button>
+                <button id="deepAnalyzeForceBtn" class="btn btn--ghost btn--sm">Aprofundar (regenerar)</button>
+                <span id="deepFeedback" class="small"></span>
+              </div>
+              <div id="deepHistoryList" class="llm-history"></div>
+            </div>
+          </section>
+
+          <div id="quickWinsSummary" class="analysis-summary">
+            <div class="empty-state">
+              <svg
+                width="40"
+                height="40"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              <p>
+                Clique em <strong>Gerar quick-wins (LLM)</strong> para analisar
+                com OpenRouter.
+              </p>
+            </div>
+          </div>
+
+          <div id="llmHistoryList" class="llm-history"></div>
+          <div id="quickWinsCharts" class="quickwins-charts"></div>
+          <div id="quickWinsList" class="quickwins-list"></div>
+        </div>
+
+        <!-- Tab: Histórico -->
+        <div class="tab-panel" id="tab-history">
+          <header class="page-header">
+            <div>
+              <h1>Histórico de runs</h1>
+              <p class="page-desc">Todas as execuções anteriores.</p>
+            </div>
+          </header>
+          <div id="runsList" class="runs"></div>
+        </div>
+      </main>
+    </div>
+
+    <script src="/app.js"></script>
+    <script>
+      // Tab navigation
+      const navItems = document.querySelectorAll(".nav-item[data-tab]");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      function switchTab(tabId) {
+        navItems.forEach((b) =>
+          b.classList.toggle("active", b.getAttribute("data-tab") === tabId),
+        );
+        tabPanels.forEach((p) =>
+          p.classList.toggle("active", p.id === "tab-" + tabId),
+        );
+      }
+      navItems.forEach((btn) => {
+        btn.addEventListener("click", () =>
+          switchTab(btn.getAttribute("data-tab")),
+        );
+      });
+
+      // Auto-switch to status tab when a job starts
+      const origRunBtn = document.getElementById("runBtn");
+      origRunBtn.addEventListener("click", () => {
+        setTimeout(() => switchTab("status"), 400);
+      });
+    </script>
+  </body>
+</html>

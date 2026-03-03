@@ -1,0 +1,14 @@
+{
+  "name": "perf-audit-tool",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Ferramenta de auditoria de performance com Lighthouse e interface grafica",
+  "scripts": {
+    "gui": "node gui-server.js",
+    "audit": "node run-audit.js",
+    "build": "node build-report.js"
+  },
+  "dependencies": {
+    "chart.js": "^4.5.1"
+  }
+}

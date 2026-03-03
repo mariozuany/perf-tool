@@ -1,0 +1,36 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Diagnostic reports (https://nodejs.org/api/report.html)
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Dependency directories
+node_modules/
+
+# dotenv environment variables file
+.env
+.env.test
+.env.production
+.env.local
+
+# macOS
+.DS_Store
+
+# perf-audit-tool specific outputs
+/outputs/
+/demo-output/
+/demo-run/
+
+# potential urls file (to avoid committing actual lists if not examples)
+urls.txt

@@ -1,0 +1,6 @@
+# Exemplo de arquivo de URLs
+# Uma URL por linha
+
+https://www.exemplo.com/
+https://www.exemplo.com/sobre/
+https://www.exemplo.com/contato/
